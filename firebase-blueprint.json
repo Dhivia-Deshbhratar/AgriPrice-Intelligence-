@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "FarmerProfile": {
+      "title": "FarmerProfile",
+      "description": "Authenticated farmer profile synced to Firestore for Google Sign-In accounts.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Farmer full name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "contact": {
+          "type": "string",
+          "description": "Verified email or mobile contact",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "farmingCategory": {
+          "type": "string",
+          "description": "Primary farming category",
+          "enum": ["Field Crops", "Vegetables", "Fruits", "Mixed"],
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": ["uid", "fullName", "contact", "farmingCategory", "createdAt", "updatedAt"]
+    },
+    "LocationRouteSetup": {
+      "title": "LocationRouteSetup",
+      "description": "Farmer's selected region, district, place, and preferred mandi route setup.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "region": {
+          "type": "string",
+          "description": "State or region name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "district": {
+          "type": "string",
+          "description": "District name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "place": {
+          "type": "string",
+          "description": "Village, town, or mandal name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last route setup timestamp"
+        }
+      },
+      "required": ["userId", "region", "district", "place", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/FarmerProfile" },
+      "description": "Private farmer profile owned strictly by the authenticated user."
+    },
+    "/users/{userId}/locationSetup/{setupId}": {
+      "schema": { "$ref": "#/entities/LocationRouteSetup" },
+      "description": "Farmer's saved location and route configuration."
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "farmers": [
+    {
+      "id": "farmer_486a35841d624e58",
+      "fullName": "sravya",
+      "contact": "9989065208",
+      "contactNormalized": "9989065208",
+      "farmingCategory": "Mixed",
+      "passwordSalt": "dfe5efb8bcad7274faab7a4be4dfad54",
+      "passwordHash": "437f034ea2d080275e7a78d7f0b6f0ce676197e4b27fa4be08b8516cf96dc21abbe2db74d56e0b4309c7457b31deb6a114f7192426fb03938f3432b44646def1",
+      "isDemo": false,
+      "createdAt": "2026-12-16T07:46:57.271Z",
+      "savedLocation": {
+        "region": "Telangana",
+        "district": "Medchal-Malkajgiri",
+        "place": "Shamirpet",
+        "updatedAt": "2026-12-16T07:54:44.611Z"
+      }
+    },
+    {
+      "id": "farmer_d406ed8e431a4631",
+      "fullName": "Dhanusri",
+      "contact": "8977192090",
+      "contactNormalized": "8977192090",
+      "farmingCategory": "Mixed",
+      "passwordSalt": "d8e1122a28dc8389649303a509c92e1c",
+      "passwordHash": "889c2dbc7096686f94db0b762bbeb6504d924f88ead95e9ff661a1a00ead0cbdaa78a30c6bb2d050f356d45efece954376470495069da94a48068c7cbb65d2e2",
+      "isDemo": false,
+      "createdAt": "2026-12-16T07:57:31.781Z",
+      "savedLocation": {
+        "region": "Telangana",
+        "district": "Khammam",
+        "place": "Sathupalli",
+        "updatedAt": "2026-12-16T07:58:20.985Z"
+      }
+    },
+    {
+      "id": "farmer_demo_ravi_ts",
+      "fullName": "Ravi Kumar Reddy (Demo)",
+      "contact": "+91 98480 12345",
+      "contactNormalized": "+919848012345",
+      "farmingCategory": "Mixed",
+      "passwordSalt": "e9507e85d8e938fc418875aed555275c",
+      "passwordHash": "be6c2cf8b662e8d16b809cca2e92eabda4bf0741344cc0f5e62a2e48d7933e5a3fa8f64ed2b87701cf972fb33a9068af7d858d6b83354297dfe77ff7f7de731e",
+      "isDemo": true,
+      "createdAt": "2026-12-16T08:16:13.353Z",
+      "savedLocation": {
+        "region": "Telangana",
+        "district": "Medchal-Malkajgiri",
+        "place": "Domara Pochampally",
+        "updatedAt": "2026-12-16T09:09:24.903Z"
+      }
+    }
+  ]
+}

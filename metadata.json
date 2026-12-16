@@ -1,0 +1,6 @@
+{
+  "name": "AgriPrice Intelligence",
+  "description": "Agricultural market price intelligence, transport freight estimator, and net selling revenue calculator for farmers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
