@@ -14,17 +14,20 @@ import {
   initializeFirestore,
   serverTimestamp,
   setDoc,
+  setLogLevel,
   type Firestore,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import type { FarmingCategory } from '../data/agriData';
+
+setLogLevel('silent');
 
 const app = initializeApp(firebaseConfig);
 let db: Firestore;
 try {
   db = initializeFirestore(
     app,
-    { experimentalForceLongPolling: true },
+    { experimentalAutoDetectLongPolling: true },
     firebaseConfig.firestoreDatabaseId
   );
 } catch {
@@ -89,6 +92,9 @@ let connectionChecked = false;
 export async function testFirestoreConnection(): Promise<void> {
   if (connectionChecked) return;
   connectionChecked = true;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return;
+  }
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {

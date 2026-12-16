@@ -29,6 +29,7 @@ import {
   type ProduceCategory,
 } from '../data/agriData';
 import { CATEGORY_IMAGES } from '../data/categoryImages';
+import { AppFooter, type FooterCategoryFilter } from './AppFooter';
 import { FarmerAdvisoryPanel } from './FarmerAdvisoryPanel';
 import { FarmerWelfareHub } from './FarmerWelfareHub';
 import { HistoricalPriceChart } from './HistoricalPriceChart';
@@ -50,6 +51,7 @@ interface DashboardPageProps {
   district: string;
   place: string;
   selectedMandiIds?: string[];
+  initialCategory?: CategoryFilter;
   onChangeLocation: () => void;
   onLogout: () => Promise<void>;
 }
@@ -60,6 +62,7 @@ export function DashboardPage({
   district,
   place,
   selectedMandiIds,
+  initialCategory = 'All',
   onChangeLocation,
   onLogout,
 }: DashboardPageProps) {
@@ -68,7 +71,7 @@ export function DashboardPage({
     [region, district]
   );
 
-  const [categoryTab, setCategoryTab] = useState<CategoryFilter>('All');
+  const [categoryTab, setCategoryTab] = useState<CategoryFilter>(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduceId, setSelectedProduceId] = useState<string>(
     () => signatureInfo.signatureProduceIds[0] ?? 'paddy'
@@ -83,12 +86,20 @@ export function DashboardPage({
   const [customHandlingInput, setCustomHandlingInput] = useState<string>('300');
   const [focusedMapMandiId, setFocusedMapMandiId] = useState<string>('');
 
+  useEffect(() => {
+    setCategoryTab(initialCategory);
+    if (initialCategory !== 'All') {
+      const firstMatch = PRODUCE_CATALOG.find((p) => p.category === initialCategory);
+      if (firstMatch) setSelectedProduceId(firstMatch.id);
+    }
+  }, [initialCategory]);
+
   // When district changes, prioritize its primary signature crop at the top
   useEffect(() => {
-    if (signatureInfo.signatureProduceIds.length > 0) {
+    if (initialCategory === 'All' && signatureInfo.signatureProduceIds.length > 0) {
       setSelectedProduceId(signatureInfo.signatureProduceIds[0]);
     }
-  }, [region, district, signatureInfo.signatureProduceIds]);
+  }, [region, district, signatureInfo.signatureProduceIds, initialCategory]);
 
   const mandis = useMemo(
     () => resolveMandisForLocation(region, district, place, selectedMandiIds),
@@ -188,6 +199,23 @@ export function DashboardPage({
     : bestResult?.mandi.id ?? mandis[0]?.id ?? '';
 
   const totalProduceKg = Math.round(quantity * unitKgFactor * 10) / 10;
+
+  function handleFooterSelectCategory(cat: FooterCategoryFilter) {
+    setCategoryTab(cat);
+    if (cat !== 'All') {
+      const currentMatches = selectedProduce.category === cat;
+      if (!currentMatches) {
+        const firstInCat = PRODUCE_CATALOG.find((p) => p.category === cat);
+        if (firstInCat) setSelectedProduceId(firstInCat.id);
+      }
+    }
+    const el = document.getElementById('produce-catalog');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#F7F8F5] flex flex-col">
@@ -324,7 +352,10 @@ export function DashboardPage({
         {/* Workspace Grid: Left Produce Catalog | Right Net Calculator & Market Comparison */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Multi-Category Produce Catalog with Pre-Highlighted District Signature Crops */}
-          <aside className="lg:col-span-4 rounded-xl border border-[#E2E6DF] bg-white overflow-hidden">
+          <aside
+            id="produce-catalog"
+            className="lg:col-span-4 rounded-xl border border-[#E2E6DF] bg-white overflow-hidden"
+          >
             <div className="relative h-36 w-full bg-[#1C2B22]">
               <img
                 src={
@@ -931,6 +962,11 @@ export function DashboardPage({
           </div>
         </div>
       </main>
+
+      <AppFooter
+        onEditLocation={onChangeLocation}
+        onSelectCategory={handleFooterSelectCategory}
+      />
     </div>
   );
 }

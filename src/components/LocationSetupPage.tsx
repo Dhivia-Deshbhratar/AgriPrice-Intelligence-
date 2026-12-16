@@ -18,7 +18,9 @@ import {
   resolveAllMandisForLocation,
   resolveMandisForLocation,
   TELANGANA_ACT_SUMMARY,
+  type ProduceCategory,
 } from '../data/agriData';
+import { AppFooter, type FooterCategoryFilter } from './AppFooter';
 import { InteractiveRouteMap } from './InteractiveRouteMap';
 import { SourceBadge } from './SourceBadge';
 
@@ -37,7 +39,10 @@ interface LocationSetupPageProps {
     place: string;
     selectedMandiIds?: string[];
   } | null;
-  onProceedToDashboard: (selection: FarmerLocationSelection) => Promise<void>;
+  onProceedToDashboard: (
+    selection: FarmerLocationSelection,
+    initialCategory?: 'All' | ProduceCategory
+  ) => Promise<void>;
   onLogout: () => Promise<void>;
 }
 
@@ -152,7 +157,7 @@ export function LocationSetupPage({
     setFocusedMandiId(mandiId);
   }
 
-  async function handleProceed() {
+  async function handleProceed(initialCategory?: FooterCategoryFilter) {
     setError(null);
     if (!effectivePlace || effectivePlace.length < 2) {
       setError('Please select or enter your village, town, or mandal name.');
@@ -160,12 +165,15 @@ export function LocationSetupPage({
     }
     setSaving(true);
     try {
-      await onProceedToDashboard({
-        region: currentRegionObj.name,
-        district: currentDistrictObj.name,
-        place: effectivePlace,
-        selectedMandiIds: comparisonMandis.map((m) => m.id),
-      });
+      await onProceedToDashboard(
+        {
+          region: currentRegionObj.name,
+          district: currentDistrictObj.name,
+          place: effectivePlace,
+          selectedMandiIds: comparisonMandis.map((m) => m.id),
+        },
+        initialCategory
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save location setup.');
     } finally {
@@ -362,7 +370,7 @@ export function LocationSetupPage({
               </p>
               <button
                 type="button"
-                onClick={handleProceed}
+                onClick={() => handleProceed()}
                 disabled={saving}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#15613B] px-5 py-3 text-sm font-semibold text-white hover:bg-[#114F30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15613B] transition-colors min-h-[46px] disabled:opacity-60"
               >
@@ -488,6 +496,16 @@ export function LocationSetupPage({
           </section>
         </div>
       </main>
+
+      <AppFooter
+        onEditLocation={() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          document.getElementById('loc-region')?.focus();
+        }}
+        onSelectCategory={(cat) => {
+          void handleProceed(cat);
+        }}
+      />
     </div>
   );
 }

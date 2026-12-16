@@ -1,6 +1,6 @@
 import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import type { FarmingCategory } from './data/agriData';
+import type { FarmingCategory, ProduceCategory } from './data/agriData';
 import {
   auth,
   loadFirebaseFarmerSession,
@@ -90,6 +90,7 @@ export default function App() {
   const [loginPrefillContact, setLoginPrefillContact] = useState<string>('');
   const [registerPrefillContact, setRegisterPrefillContact] = useState<string>('');
   const [loginBanner, setLoginBanner] = useState<string | null>(null);
+  const [dashboardCategory, setDashboardCategory] = useState<'All' | ProduceCategory>('All');
 
   function navigate(nextRoute: AppRoute, replace = false) {
     if (replace) {
@@ -343,7 +344,12 @@ export default function App() {
         <LocationSetupPage
           farmerName={session.fullName}
           initialLocation={session.savedLocation}
-          onProceedToDashboard={handleProceedToDashboard}
+          onProceedToDashboard={async (selection, initialCategory) => {
+            if (initialCategory) {
+              setDashboardCategory(initialCategory);
+            }
+            await handleProceedToDashboard(selection);
+          }}
           onLogout={handleLogout}
         />
       )}
@@ -355,6 +361,7 @@ export default function App() {
           district={session.savedLocation.district}
           place={session.savedLocation.place}
           selectedMandiIds={session.savedLocation.selectedMandiIds}
+          initialCategory={dashboardCategory}
           onChangeLocation={() => navigate('/location-setup')}
           onLogout={handleLogout}
         />
