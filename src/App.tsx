@@ -279,19 +279,36 @@ export default function App() {
     navigate('/dashboard');
   }
 
+  function clearServerSessionQuietly(): Promise<void> {
+    return new Promise((resolve) => {
+      try {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/auth/logout', true);
+        xhr.withCredentials = true;
+        xhr.timeout = 2000;
+        xhr.setRequestHeader('X-Requested-With', 'AgriPriceClient');
+        xhr.onloadend = () => resolve();
+        xhr.onerror = () => resolve();
+        xhr.ontimeout = () => resolve();
+        xhr.send();
+      } catch {
+        resolve();
+      }
+    });
+  }
+
   async function handleLogout() {
-    try {
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'X-Requested-With': 'AgriPriceClient' },
-      });
-      await signOutFirebaseFarmer();
-    } finally {
-      setSession(null);
-      setLoginBanner(null);
-      navigate('/login');
+    if (session?.authMode === 'server') {
+      await clearServerSessionQuietly();
     }
+    try {
+      await signOutFirebaseFarmer();
+    } catch {
+      // Ignore Firebase sign-out errors if user was not signed in via Firebase
+    }
+    setSession(null);
+    setLoginBanner(null);
+    navigate('/login');
   }
 
   if (booting) {

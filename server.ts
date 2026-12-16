@@ -169,10 +169,10 @@ function setSessionCookie(res: express.Response, req: express.Request, token: st
 }
 
 function clearSessionCookie(res: express.Response): void {
-  res.setHeader(
-    'Set-Cookie',
-    `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=None; Secure`
-  );
+  res.setHeader('Set-Cookie', [
+    `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=None; Secure; Partitioned`,
+    `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=None; Secure`,
+  ]);
 }
 
 function extractRequestToken(req: express.Request): string | undefined {
